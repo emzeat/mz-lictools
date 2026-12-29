@@ -1,6 +1,7 @@
 # git.py
 #
 # Copyright (c) 2012 - 2025 Marius Zwicker
+# Copyright (c) 2026 daoyyy7777
 # All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -39,7 +40,7 @@ class GitRepo:
     def find_git_root(cwd: pathlib.Path) -> pathlib.Path:
         """Tries to find the git root as seen from cwd"""
         root = subprocess.check_output(
-            'git rev-parse --show-toplevel', cwd=cwd, stderr=subprocess.STDOUT, shell=True, encoding='utf-8')
+            ['git', 'rev-parse', '--show-toplevel'], cwd=cwd, stderr=subprocess.STDOUT, encoding='utf-8')
         return pathlib.Path(root.strip())
 
     @staticmethod
@@ -47,7 +48,7 @@ class GitRepo:
     def author_name_from_config(cwd: pathlib.Path) -> str:
         """Returns the author name as set via gitconfig and seen from cwd"""
         git_author = subprocess.check_output(
-            'git config user.name', cwd=cwd, stderr=subprocess.STDOUT, shell=True, encoding='utf-8')
+            ['git', 'config', 'user.name'], cwd=cwd, stderr=subprocess.STDOUT, encoding='utf-8')
         return git_author.strip()
 
     def __init__(self, cwd=None):
@@ -77,9 +78,8 @@ class GitRepo:
         file_rel = filename.relative_to(self.git_root)
         try:
             author_raw = subprocess.check_output(
-                f'git log -1 --date=format:%Y --pretty=format:"%an\t%ad" -- {file_rel}',
-                cwd=self.git_root, stderr=subprocess.STDOUT, shell=True,
-                encoding='utf-8')
+                ['git', 'log', '-1', '--date=format:%Y', '--pretty=format:%an\t%ad', '--', file_rel],
+                cwd=self.git_root, stderr=subprocess.STDOUT, encoding='utf-8')
             author_raw = author_raw.strip()
             author_name, author_year = author_raw.split('\t')
             author_year = int(author_year)
@@ -96,9 +96,8 @@ class GitRepo:
         file_rel = filename.relative_to(self.git_root)
         try:
             diff = subprocess.check_output(
-                f'git diff --name-only HEAD -- {file_rel}',
-                cwd=self.git_root, stderr=subprocess.STDOUT, shell=True,
-                encoding='utf-8').strip()
+                ['git', 'diff', '--name-only', 'HEAD', '--', file_rel],
+                cwd=self.git_root, stderr=subprocess.STDOUT, encoding='utf-8').strip()
             if len(diff) != 0:
                 logging.debug(f"{file_rel} was just modified: {diff}")
                 return True

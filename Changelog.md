@@ -4,6 +4,7 @@ _WIP_
 * Added file extensions for Visual Studio users
 * Fixed greedy parsing for "All rights reserved"
 * Fixed config discovery if config is in the root dir
+* Preserved spaces in filenames when checking Git history and local edits
 
 v2.9.0
 ------
