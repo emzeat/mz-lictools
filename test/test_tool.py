@@ -18,6 +18,7 @@
 # limitations under the License.
 
 import pathlib
+import subprocess
 import tempfile
 import unittest
 import license_tools
@@ -26,6 +27,25 @@ BASE = pathlib.Path(__file__).resolve().absolute().parent.parent
 
 
 class TestTool(unittest.TestCase):
+
+    def test_git_history_with_spaces(self):
+        with tempfile.TemporaryDirectory() as wkdir:
+            repo = pathlib.Path(wkdir).resolve()
+            source = repo / 'tracked example.py'
+            source.write_text('print(42)\n')
+            subprocess.check_call(['git', 'init', '-q'], cwd=repo)
+            subprocess.check_call(['git', 'config', '--local', 'user.name', 'Project Author'], cwd=repo)
+            subprocess.check_call(['git', 'config', '--local', 'user.email', 'author@example.invalid'], cwd=repo)
+            subprocess.check_call(['git', 'add', '--', source.name], cwd=repo)
+            subprocess.check_call(['git', 'commit', '-qm', 'Add example', '--no-gpg-sign'], cwd=repo)
+
+            git = license_tools.GitRepo(cwd=repo)
+            author = git.author_from_history(source)
+            self.assertIsNotNone(author)
+            self.assertEqual('Project Author', author.name)
+            self.assertFalse(git.is_modified_in_tree(source))
+            source.write_text('print(43)\n')
+            self.assertTrue(git.is_modified_in_tree(source))
 
     def _to_unix(self, input: str):
         return input.replace('\r\n', '\n')
