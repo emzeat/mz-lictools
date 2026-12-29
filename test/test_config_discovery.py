@@ -17,13 +17,44 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-import unittest
+import json
+import subprocess
+import sys
 import tempfile
-import license_tools
+import unittest
 from pathlib import Path
+
+import license_tools
 
 
 class TestConfigDiscovery(unittest.TestCase):
+
+    def test_git_author_with_config_above_repo(self):
+        with tempfile.TemporaryDirectory() as test_dir:
+            root = Path(test_dir)
+            config = root / license_tools.LICENSE_JSON
+            config.write_text(json.dumps({
+                'author': {'from_git': True, 'latest_year_only': True},
+                'include': ['project/src/*.py'],
+                'license': 'Proprietary',
+            }))
+            repo = root / 'project'
+            source = repo / 'src' / 'tracked.py'
+            source.parent.mkdir(parents=True)
+            source.write_text('print(42)\n')
+            subprocess.check_call(['git', 'init', '-q'], cwd=repo)
+            subprocess.check_call(['git', 'config', '--local', 'user.name', 'Project Author'], cwd=repo)
+            subprocess.check_call(['git', 'config', '--local', 'user.email', 'author@example.invalid'], cwd=repo)
+            subprocess.check_call(['git', 'add', str(source.relative_to(repo))], cwd=repo)
+            subprocess.check_call(['git', 'commit', '-qm', 'Add example', '--no-gpg-sign',
+                                   '--author=First Author <first@example.invalid>'], cwd=repo)
+            new_file = source.with_name('new.py')
+            new_file.write_text('print(43)\n')
+
+            tool = Path(__file__).resolve().parents[1] / 'lictool'
+            subprocess.check_call([sys.executable, str(tool), str(source), str(new_file)], cwd=root)
+            self.assertIn('First Author', source.read_text())
+            self.assertIn('Project Author', new_file.read_text())
 
     def test_single_config_in_root(self):
         with tempfile.TemporaryDirectory() as test_dir:

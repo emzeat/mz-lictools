@@ -312,6 +312,10 @@ A sample configuration is given below with each option annotated for explanation
 
 ### Discovery of config files
 
+With `author.from_git` enabled, the author and history come from the Git repository
+containing the file being processed. A shared config can live above several
+repositories. Include and exclude patterns are still relative to the config directory.
+
 Similar to tools like clang-tidy or gitignore the configuration applicable to a file
 is determined by walking up the directory tree starting at the parent folder of a file
 until a config is found. Assume the following tree:
