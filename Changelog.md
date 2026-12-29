@@ -1,5 +1,6 @@
 _WIP_
 
+* Fixed Git author lookup when a shared config lives above the repository
 * Added file extensions for Visual Studio users
 * Fixed greedy parsing for "All rights reserved"
 * Fixed config discovery if config is in the root dir

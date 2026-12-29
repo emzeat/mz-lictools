@@ -1,6 +1,7 @@
 # __init__.py
 #
 # Copyright (c) 2012 - 2026 Marius Zwicker
+# Copyright (c) 2026 daoyyy7777
 # All rights reserved.
 #
 # SPDX-License-Identifier: Apache-2.0
@@ -357,7 +358,7 @@ def process_file(args, file) -> bool:
     author = None
     if 'from_git' in config_author:
         try:
-            git_repo = GitRepo(cwd=config_dir)
+            git_repo = GitRepo(cwd=file.parent)
         except RuntimeError as error:
             logging.fatal(f"Not running within a git repo: {error}")
             sys.exit(2)
